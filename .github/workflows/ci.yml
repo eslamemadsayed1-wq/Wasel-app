@@ -1,0 +1,35 @@
+name: Wasel checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-and-source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check App.js
+          node --check backend/src/server.js
+          node --check backend/src/db.js
+          node --check backend/src/auth.js
+          node --check backend/src/create-user.js
+          node --check backend/test/api.test.js
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install --no-audit --no-fund
+      - name: Run isolated payment tests
+        working-directory: backend
+        run: npm run test:payments
+      - name: Run API tests
+        working-directory: backend
+        run: npm test
