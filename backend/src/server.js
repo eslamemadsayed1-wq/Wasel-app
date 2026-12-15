@@ -122,6 +122,27 @@ app.patch("/api/orders/:id/status", requireAuth, (req, res) => {
   const order = db.prepare("SELECT * FROM orders WHERE id=?").get(id);
   if (!order) return res.status(404).json({ error: "الطلب غير موجود" });
   if (req.user.role === "courier" && order.courier_id !== Number(req.user.sub)) return res.status(403).json({ error: "الطلب غير مسند إليك" });
+  if (req.user.role === "merchant") {
+    const ownership = db.prepare("SELECT 1 FROM stores WHERE id=? AND merchant_id=?").get(order.store_id, Number(req.user.sub));
+    if (!ownership) return res.status(403).json({ error: "لا تملك صلاحية إدارة طلبات هذا المتجر" });
+  }
+  const nextStates = {
+    pending: ["accepted","cancelled"],
+    accepted: ["preparing","cancelled"],
+    preparing: ["picked_up","cancelled"],
+    picked_up: ["delivered"],
+    delivered: [],
+    cancelled: []
+  };
+  if (req.user.role !== "admin" && !(nextStates[order.status] || []).includes(status)) {
+    return res.status(409).json({ error: "انتقال حالة الطلب غير مسموح" });
+  }
+  if (req.user.role === "merchant" && !["accepted","preparing"].includes(status)) {
+    return res.status(403).json({ error: "المتجر يمكنه قبول الطلب أو بدء تجهيزه فقط" });
+  }
+  if (req.user.role === "courier" && !["picked_up","delivered"].includes(status)) {
+    return res.status(403).json({ error: "المندوب يمكنه استلام الطلب أو تأكيد توصيله فقط" });
+  }
   const changed = db.prepare("UPDATE orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(status,id);
   if (!changed.changes) return res.status(409).json({ error: "تعذر تحديث الطلب" });
   res.json({ order: db.prepare("SELECT * FROM orders WHERE id=?").get(id) });
