@@ -40,5 +40,12 @@ jobs:
           node --check backend/src/server.js
           node -e "JSON.parse(require('fs').readFileSync('mobile/package.json')); JSON.parse(require('fs').readFileSync('mobile/app.json')); JSON.parse(require('fs').readFileSync('mobile/eas.json')); console.log('Mobile config JSON valid')"
           node --check backend/payment-sandbox/payments.cjs
-      - name: Run isolated payment tests
-        run: node --test backend/payment-sandbox/*.test.cjs
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install --no-audit --no-fund
+      - name: Run backend test suite
+        working-directory: backend
+        env:
+          JWT_SECRET: ci-only-test-secret-not-for-production
+          DATABASE_FILE: /tmp/wasel-ci.sqlite
+        run: npm test
