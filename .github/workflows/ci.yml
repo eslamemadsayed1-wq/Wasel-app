@@ -40,6 +40,7 @@ jobs:
           node --check backend/src/assign-store.js
           node --check backend/src/db.js
           node --check backend/src/server.js
+          node --check mobile/app.config.js
           node -e "JSON.parse(require('fs').readFileSync('mobile/package.json')); JSON.parse(require('fs').readFileSync('mobile/app.json')); JSON.parse(require('fs').readFileSync('mobile/eas.json')); console.log('Mobile config JSON valid')"
           node --check backend/payment-sandbox/payments.cjs
       - name: Install backend dependencies
