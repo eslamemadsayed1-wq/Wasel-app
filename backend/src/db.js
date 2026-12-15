@@ -1,11 +1,13 @@
 import Database from "better-sqlite3";
 import path from "node:path";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = process.env.DATABASE_FILE
   ? path.resolve(process.cwd(), process.env.DATABASE_FILE)
   : path.resolve(here, "../data/wassel.sqlite");
+fs.mkdirSync(path.dirname(file), { recursive: true });
 
 export const db = new Database(file);
 db.pragma("journal_mode = WAL");
