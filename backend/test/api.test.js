@@ -95,6 +95,13 @@ test("Wasel API integration", async (t) => {
       orderId = body.order.id;
     });
 
+    await t.test("customer cannot access admin courier directory", async () => {
+      const response = await fetch(`${base}/api/admin/couriers`, {
+        headers: { authorization: `Bearer ${token}` }
+      });
+      assert.equal(response.status, 403);
+    });
+
     await t.test("customer can view own order but cannot change its status", async () => {
       const headers = { authorization: `Bearer ${token}` };
       const view = await fetch(`${base}/api/orders/${orderId}`, { headers });
