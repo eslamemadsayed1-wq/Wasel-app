@@ -14,6 +14,9 @@ The full Expo/React Native V23 source archive (`wassel-app-v23.zip`) remains in 
 ## Run the front-end demo
 Open `wasel-v4.html` in a modern browser. The sample catalog and order workflow are local demo data stored in browser localStorage.
 
+## Automated checks
+A GitHub Actions workflow validates the committed HTML prototype and checks that the starter SQL contains its basic schema and RLS policy sections. See the Actions tab after a push to review the remote run.
+
 ## Backend starter
 The backend archive contains an Express/SQLite API starter, role/authentication modules, tests, and a payment sandbox. Install dependencies in its extracted `backend` folder before running the API test suite.
 
