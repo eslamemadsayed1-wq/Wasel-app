@@ -51,3 +51,11 @@ jobs:
           JWT_SECRET: ci-only-test-secret-not-for-production
           DATABASE_FILE: /tmp/wasel-ci.sqlite
         run: npm test
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+      - name: Bundle Android app with Expo
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_URL: https://api.example.invalid
+        run: npx expo export --platform android
