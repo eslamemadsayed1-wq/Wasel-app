@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "وصّل",
+    "slug": "wassel-delivery",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": { "backgroundColor": "#FFF8F0" },
+    "android": {
+      "package": "com.wassel.delivery",
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+    },
+    "ios": { "bundleIdentifier": "com.wassel.delivery" },
+    "web": { "bundler": "metro" },
+    "plugins": [["expo-location", {
+      "locationWhenInUsePermission": "يسمح تطبيق وصّل باستخدام موقعك أثناء التوصيل لمشاركة موقع المندوب مع العميل."
+    }]],
+    "scheme": "wassel"
+  }
+}
