@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: wasel-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: DATABASE_FILE
+        value: /data/wassel.sqlite
+      - key: JWT_SECRET
+        generateValue: true
+    disk:
+      name: wasel-data
+      mountPath: /data
+      sizeGB: 1
