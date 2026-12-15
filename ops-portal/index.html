@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصّل | لوحة التشغيل</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#18212f;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}.top{background:#101d32;color:white;padding:22px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center}.brand{font-size:25px;font-weight:800}.brand span{color:#f5a623}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid #e4eaf1;border-radius:16px;padding:22px;box-shadow:0 5px 20px #18212f0a}.login{max-width:430px;margin:8vh auto}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.stat{background:white;border:1px solid #e4eaf1;border-radius:14px;padding:18px}.stat small{color:#718096}.stat strong{display:block;font-size:27px;margin-top:8px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input,select,button{font:inherit;border-radius:9px;padding:12px;border:1px solid #d5deea}input,select{background:#fff;min-width:0}button{background:#f5a623;color:#172033;border:0;font-weight:700;cursor:pointer}button.secondary{background:#eaf0f7}button:disabled{opacity:.5;cursor:not-allowed}.field{display:grid;gap:7px;margin:13px 0}.field input{width:100%}.muted{color:#718096}.error{color:#b42318;margin-top:12px}.success{color:#087443}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:780px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf1f5;font-size:14px}th{color:#637083;background:#f8fafc}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf2f7;font-size:12px}.pending{background:#fff1cf}.delivered{background:#dff6e9}.cancelled{background:#fee4e2}.toolbar{justify-content:space-between;margin-bottom:15px}.hidden{display:none!important}@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.top{padding:18px}.wrap{margin:18px auto}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">وصّل<span>.</span> <small style="font-size:13px;font-weight:400;color:#c6d0df">لوحة التشغيل</small></div><button id="logout" class="secondary hidden">تسجيل خروج</button></header>
+<main class="wrap">
+<section id="login" class="panel login">
+<h2>دخول فريق التشغيل</h2><p class="muted">سجّل بحساب الإدارة أو التاجر.</p>
+<div class="field"><label>عنوان الخادم API</label><input id="api" value="http://localhost:4000" dir="ltr"></div>
+<div class="field"><label>رقم الموبايل</label><input id="phone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+<div class="field"><label>كلمة المرور</label><input id="password" type="password" placeholder="••••••••"></div>
+<button id="loginBtn" style="width:100%">دخول</button><p id="loginError" class="error"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="row toolbar"><div><h2 style="margin-bottom:5px">نظرة عامة</h2><span id="welcome" class="muted"></span></div><button id="refresh" class="secondary">تحديث البيانات ↻</button></div>
+<div id="stats" class="grid"></div>
+<section class="panel"><div class="row toolbar"><div><h3 style="margin:0">الطلبات</h3><span class="muted">آخر 100 طلب متاح لحسابك</span></div><select id="filter"><option value="all">كل الحالات</option><option value="pending">جديد</option><option value="accepted">مقبول</option><option value="preparing">قيد التجهيز</option><option value="picked_up">مع المندوب</option><option value="delivered">تم التوصيل</option><option value="cancelled">ملغي</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>رقم</th><th>العميل</th><th>المتجر</th><th>الإجمالي</th><th>العنوان</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="orders"></tbody></table></div><p id="empty" class="muted hidden">لا توجد طلبات للعرض.</p><p id="message" class="error"></p></section>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let token="",me=null,allOrders=[];
+const labels={pending:"جديد",accepted:"مقبول",preparing:"قيد التجهيز",picked_up:"مع المندوب",delivered:"تم التوصيل",cancelled:"ملغي"};
+const money=n=>Number(n||0).toLocaleString("ar-EG")+" ج.م";
+function apiBase(){return $("api").value.trim().replace(/\/$/,"")}
+async function call(path,options={}){const r=await fetch(apiBase()+path,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"تعذر تنفيذ الطلب");return d}
+function stat(label,value){return '<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>'}
+async function login(){ $("loginError").textContent="";try{const d=await call("/api/auth/login",{method:"POST",body:JSON.stringify({phone:$("phone").value.trim(),password:$("password").value})});if(!["admin","merchant"].includes(d.user.role))throw Error("هذه اللوحة لحساب الإدارة أو التاجر فقط");token=d.token;me=d.user;$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");$("welcome").textContent="أهلاً "+me.name+" — "+(me.role==="admin"?"مدير النظام":"التاجر");await load()}catch(e){$("loginError").textContent=e.message}}
+async function load(){ $("message").textContent="";try{const d=await call("/api/orders");allOrders=d.orders||[];if(me.role==="admin"){const x=await call("/api/admin/summary");$("stats").innerHTML=stat("إجمالي الطلبات",x.orders.total||0)+stat("طلبات جديدة",x.orders.pending||0)+stat("تم توصيلها",x.orders.delivered||0)+stat("قيمة الطلبات المكتملة",money(x.orders.delivered_gmv))+stat("المتاجر النشطة",x.activeStores||0)}else{$("stats").innerHTML=stat("طلبات متجرك",allOrders.length)+stat("طلبات جديدة",allOrders.filter(o=>o.status==="pending").length)+stat("قيد التجهيز",allOrders.filter(o=>o.status==="preparing").length)+stat("تم توصيلها",allOrders.filter(o=>o.status==="delivered").length)}render()}catch(e){$("message").textContent=e.message}}
+function render(){const filter=$("filter").value;const rows=allOrders.filter(o=>filter==="all"||o.status===filter);$("empty").classList.toggle("hidden",rows.length>0);$("orders").innerHTML=rows.map(o=>{const can=me.role==="admin"?["accepted","preparing","picked_up","delivered","cancelled"]:["accepted","preparing"];const opts=can.map(v=>'<option value="'+v+'">'+labels[v]+'</option>').join("");return '<tr><td>#'+o.id+'</td><td>'+esc(o.customer_name||"—")+'</td><td>'+esc(o.store_name||"—")+'</td><td>'+money(o.total)+'</td><td>'+esc(o.address||"—")+'</td><td><span class="pill '+o.status+'">'+(labels[o.status]||o.status)+'</span></td><td><div class="row"><select id="status-'+o.id+'">'+opts+'</select><button onclick="changeStatus('+o.id+')">حفظ</button>'+(me.role==="admin"&&["accepted","preparing"].includes(o.status)&&!o.courier_id?'<button class="secondary" onclick="assignCourier('+o.id+')">إسناد مندوب</button>':"")+'</div></td></tr>'}).join("")}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function changeStatus(id){try{await call("/api/orders/"+id+"/status",{method:"PATCH",body:JSON.stringify({status:$("status-"+id).value})});await load()}catch(e){$("message").textContent=e.message}}
+async function assignCourier(id){const courierId=prompt("اكتب رقم حساب المندوب (Courier ID):");if(!courierId)return;try{await call("/api/orders/"+id+"/assign-courier",{method:"PATCH",body:JSON.stringify({courierId:Number(courierId)})});await load()}catch(e){$("message").textContent=e.message}}
+$("loginBtn").onclick=login;$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});$("refresh").onclick=load;$("filter").onchange=render;$("logout").onclick=()=>{token="";me=null;$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden")};
+</script>
+</body></html>
