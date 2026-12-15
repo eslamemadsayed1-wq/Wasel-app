@@ -11,15 +11,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
       - name: Check Expo build credentials
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
         run: |
           test -n "$EXPO_TOKEN" || { echo "::error::Add EXPO_TOKEN in repository Actions secrets."; exit 1; }
           test -n "$EAS_PROJECT_ID" || { echo "::error::Add EAS_PROJECT_ID in repository Actions secrets."; exit 1; }
+          test -n "$EXPO_PUBLIC_API_URL" || { echo "::error::Add EXPO_PUBLIC_API_URL in repository Actions variables."; exit 1; }
       - name: Install mobile dependencies
         working-directory: mobile
         run: npm install --no-audit --no-fund
@@ -28,4 +28,5 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
         run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
