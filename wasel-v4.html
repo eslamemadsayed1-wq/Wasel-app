@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصّل V4 | اطلب أي حاجة</title>
+<style>
+:root{--g:#087c58;--g2:#12a878;--ink:#18352c;--muted:#718078;--bg:#f3f7f5;--line:#e8efeb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+.app{max-width:460px;min-height:100vh;margin:auto;background:#fff;padding-bottom:88px;box-shadow:0 0 35px #153b2b12}
+header{padding:21px 20px 19px;background:linear-gradient(140deg,var(--g),var(--g2));color:white;border-radius:0 0 25px 25px}
+.brand{display:flex;justify-content:space-between;align-items:center}.logo{font-size:29px;font-weight:900}.logo span{color:#ffe0a4}
+.iconbtn{background:#ffffff24;border:1px solid #ffffff40;border-radius:12px;color:#fff;padding:9px 12px;cursor:pointer}
+.loc{font-size:12px;opacity:.9;margin-top:19px}.address{font-weight:bold;margin-top:5px;cursor:pointer}
+.search{margin-top:17px;background:white;border-radius:13px;padding:13px;color:#7b8982;font-size:14px;display:flex;gap:9px;align-items:center}
+.hello{font-size:21px;font-weight:bold;margin:21px 20px 5px}.sub{margin:0 20px 17px;color:var(--muted);font-size:13px}
+.banner{margin:0 20px;background:#e9f7f0;border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between}
+.banner b{font-size:16px;color:#086747}.banner small{display:block;margin-top:7px;color:#547568;line-height:1.6}.scooter{font-size:48px}
+button{border:0;background:var(--g);color:white;padding:11px 16px;border-radius:11px;font-weight:bold;cursor:pointer}
+.section{display:flex;justify-content:space-between;align-items:center;margin:23px 20px 12px}.section h3{margin:0;font-size:16px}.link{font-size:12px;color:var(--g);cursor:pointer}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0 20px}.cat{cursor:pointer;text-align:center;background:#f7faf8;border:1px solid var(--line);border-radius:15px;padding:12px 2px;font-size:11px}.cat i{font-style:normal;display:block;font-size:26px;margin-bottom:7px}
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 20px}.store{border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer}.storepic{height:88px;display:grid;place-items:center;background:#fff3df;font-size:38px}.store:nth-child(2) .storepic{background:#eaf4ff}.store:nth-child(3) .storepic{background:#f8eafa}.store:nth-child(4) .storepic{background:#e8f5ed}.storeinfo{padding:10px}.storeinfo b{font-size:13px}.storeinfo small{display:block;color:var(--muted);margin-top:6px;font-size:11px}
+.products{padding:0 20px;display:grid;gap:10px}.product{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:11px}.prodicon{width:52px;height:52px;border-radius:12px;background:#f4f8f5;display:grid;place-items:center;font-size:27px}.prodinfo{flex:1}.prodinfo b{font-size:13px}.prodinfo small{display:block;color:var(--muted);margin-top:5px}.price{font-weight:bold;color:var(--g);font-size:13px}.add{padding:8px 12px}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(460px,100%);height:70px;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:5}.nav{text-align:center;color:#89968f;font-size:10px;cursor:pointer}.nav strong{display:block;font-size:21px;margin-bottom:3px}.nav.active{color:var(--g)}
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#173e31;color:white;padding:12px 17px;border-radius:12px;font-size:13px;display:none;z-index:20;white-space:nowrap}
+.overlay{display:none;position:fixed;inset:0;background:#10271f77;z-index:10;align-items:flex-end;justify-content:center}.sheet{width:min(460px,100%);background:white;border-radius:22px 22px 0 0;padding:21px;max-height:88vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.close{background:#eef4f0;color:var(--ink);padding:7px 11px}.field{width:100%;border:1px solid #dce7e1;border-radius:11px;padding:13px;margin:7px 0 13px;font:inherit}.muted{color:var(--muted);font-size:12px;line-height:1.7}.cartrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.qty button{padding:5px 9px;margin:0 3px}.total{display:flex;justify-content:space-between;font-weight:bold;margin:17px 0}.empty{text-align:center;padding:28px;color:var(--muted)}
+
+.ops-entry{margin:22px 20px 10px;padding:14px;border:1px dashed #a9cdbb;border-radius:15px;background:#f5fbf7;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.ops-entry b{display:block;font-size:13px}.ops-entry small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.rolebar{display:flex;gap:7px;margin:12px 0 16px}.rolebar button{flex:1;padding:10px 5px;font-size:12px}
+.metricgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}.metric{background:#f4f8f5;border:1px solid var(--line);padding:13px;border-radius:13px}.metric b{font-size:20px;color:var(--g);display:block}.metric small{font-size:11px;color:var(--muted)}
+label{font-size:12px;font-weight:bold}.ordercard{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.orderhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:bold}.status{font-size:10px;background:#edf7f1;color:var(--g);padding:5px 8px;border-radius:20px;white-space:nowrap}.ordercard p{font-size:12px;color:var(--muted);line-height:1.7;margin:9px 0}.orderactions{display:flex;gap:7px}.orderactions button{flex:1;font-size:11px;padding:9px 5px}.secondary{background:#edf4f0;color:var(--ink)}
+</style>
+</head>
+<body><main class="app">
+<header>
+ <div class="brand"><div class="logo">وصّ<span>ل</span></div><button class="iconbtn" onclick="openCart()">🛒 <b id="cartCount">0</b></button></div>
+ <div class="loc">التوصيل إلى</div><div class="address" onclick="addressBox()">📍 <span id="addressText">حدّد عنوانك لاستلام الطلب</span>　⌄</div>
+ <div class="search" onclick="searchBox()">⌕　 بتدور على إيه؟ مطعم، سوبر ماركت، صيدلية...</div>
+</header>
+<div class="hello">اطلب اللي محتاجه، وإحنا نوصّله 🚀</div><p class="sub">من أي مكان لحد باب بيتك</p>
+<div class="banner"><div><b>أول طلب ليك؟</b><small>اطلب احتياجاتك بسهولة، ووصّلها لحد باب البيت</small><button style="margin-top:11px" onclick="showProducts('الكل')">ابدأ الطلب</button></div><div class="scooter">🛵</div></div>
+<div class="section"><h3>الأقسام</h3><span class="link" onclick="showProducts('الكل')">عرض الكل</span></div>
+<div class="categories">
+ <div class="cat" onclick="showProducts('مطاعم')"><i>🍔</i>مطاعم</div><div class="cat" onclick="showProducts('سوبر ماركت')"><i>🛒</i>سوبر ماركت</div><div class="cat" onclick="showProducts('صيدليات')"><i>💊</i>صيدليات</div><div class="cat" onclick="customRequest()"><i>📦</i>أي حاجة</div>
+</div>
+<div class="section"><h3>اختيارات ليك</h3><span class="link" onclick="msg('حدد عنوانك لعرض المتاجر القريبة')">بالقرب منك</span></div>
+<div class="stores">
+ <div class="store" onclick="showProducts('مطاعم')"><div class="storepic">🍕</div><div class="storeinfo"><b>مطاعم</b><small>وجباتك المفضلة لحد عندك</small></div></div>
+ <div class="store" onclick="showProducts('سوبر ماركت')"><div class="storepic">🥬</div><div class="storeinfo"><b>سوبر ماركت</b><small>كل احتياجات البيت</small></div></div>
+ <div class="store" onclick="showProducts('صيدليات')"><div class="storepic">🩺</div><div class="storeinfo"><b>صيدليات</b><small>احتياجاتك اليومية</small></div></div>
+ <div class="store" onclick="customRequest()"><div class="storepic">🎁</div><div class="storeinfo"><b>اطلب أي حاجة</b><small>اكتب طلبك وإحنا نساعدك</small></div></div>
+</div>
+<div id="productArea" style="display:none"><div class="section"><h3 id="productTitle">منتجات</h3><span class="link" onclick="hideProducts()">رجوع للرئيسية</span></div><div class="products" id="products"></div></div>
+
+<div class="ops-entry" onclick="openOps()"><div><b>⚙️ مركز تشغيل وصّل</b><small>لوحة تجريبية للمتجر والمندوب والإدارة</small></div><strong>←</strong></div>
+<nav class="bottom"><div class="nav active" onclick="home()"><strong>⌂</strong>الرئيسية</div><div class="nav" onclick="openMyOrders()"><strong>▤</strong>طلباتي</div><div class="nav" onclick="openCart()"><strong>🛍</strong>السلة</div><div class="nav" onclick="profileBox()"><strong>♙</strong>حسابي</div></nav>
+</main>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><section class="sheet"><div class="sheethead"><b id="sheetTitle">وصّل</b><button class="close" onclick="closeSheet()">✕</button></div><div id="sheetBody"></div></section></div>
+<script>
+const catalog=[
+ {id:1,cat:'مطاعم',name:'برجر كلاسيك',desc:'ساندوتش برجر لذيذ',price:125,icon:'🍔'},
+ {id:2,cat:'مطاعم',name:'بيتزا مارجريتا',desc:'بيتزا جبنة وطماطم',price:160,icon:'🍕'},
+ {id:3,cat:'سوبر ماركت',name:'خضار طازة',desc:'تشكيلة خضروات يومية',price:55,icon:'🥬'},
+ {id:4,cat:'سوبر ماركت',name:'مياه معدنية',desc:'عبوة مياه 1.5 لتر',price:12,icon:'💧'},
+ {id:5,cat:'صيدليات',name:'مستلزمات عناية',desc:'منتجات عناية شخصية',price:85,icon:'🧴'}
+];
+let cart=loadLocal('wasel_cart',{}),toastTimer;let demoOrders=loadLocal('wasel_orders',[]);let activeRole='merchant';
+function loadLocal(k,fallback){try{let v=localStorage.getItem(k);return v?JSON.parse(v):fallback}catch(e){return fallback}}
+function saveLocal(){try{localStorage.setItem('wasel_cart',JSON.stringify(cart));localStorage.setItem('wasel_orders',JSON.stringify(demoOrders))}catch(e){msg('تعذر الحفظ على هذا المتصفح')}}
+function msg(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',2300)}
+function sheet(title,body){document.getElementById('sheetTitle').textContent=title;document.getElementById('sheetBody').innerHTML=body;document.getElementById('overlay').style.display='flex'}
+function closeSheet(){document.getElementById('overlay').style.display='none'}
+function addressBox(){sheet('عنوان التوصيل',`<p class="muted">اكتب عنوانك بالتفصيل عشان نوصّل طلبك للمكان الصح.</p><input class="field" id="addressInput" placeholder="المنطقة، الشارع، رقم العمارة"><button style="width:100%" onclick="saveAddress()">حفظ العنوان</button>`)}
+function saveAddress(){let v=document.getElementById('addressInput').value.trim();if(!v){msg('اكتب عنوان التوصيل الأول');return}document.getElementById('addressText').textContent=v;try{localStorage.setItem('wasel_address',v)}catch(e){}closeSheet();msg('تم حفظ العنوان على هذا الجهاز')}
+function searchBox(){sheet('ابحث في وصّل',`<input class="field" id="searchInput" placeholder="اكتب اسم المنتج أو القسم"><button style="width:100%" onclick="runSearch()">بحث</button>`)}
+function runSearch(){let q=document.getElementById('searchInput').value.trim();if(!q){msg('اكتب كلمة للبحث');return}closeSheet();let found=catalog.filter(p=>(p.name+p.cat+p.desc).includes(q));renderProducts(found,'نتائج البحث: '+q)}
+function showProducts(cat){let list=cat==='الكل'?catalog:catalog.filter(p=>p.cat===cat);renderProducts(list,cat==='الكل'?'كل المنتجات':cat)}
+function renderProducts(list,title){document.getElementById('productArea').style.display='block';document.getElementById('productTitle').textContent=title;document.getElementById('products').innerHTML=list.length?list.map(p=>`<div class="product"><div class="prodicon">${p.icon}</div><div class="prodinfo"><b>${p.name}</b><small>${p.desc}</small><div class="price">${p.price} جنيه</div></div><button class="add" onclick="addCart(${p.id})">+ أضف</button></div>`).join(''):'<div class="empty">مفيش نتائج مطابقة في النموذج التجريبي.</div>';document.getElementById('productArea').scrollIntoView({behavior:'smooth'})}
+function hideProducts(){document.getElementById('productArea').style.display='none'}
+function home(){hideProducts();window.scrollTo({top:0,behavior:'smooth'})}
+function addCart(id){cart[id]=(cart[id]||0)+1;updateCart();msg('اتضاف للسلة')}
+function updateCart(){let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById('cartCount').textContent=n;saveLocal()}
+function openCart(){let ids=Object.keys(cart);if(!ids.length){sheet('سلة المشتريات','<div class="empty">🛍️<br>السلة لسه فاضية<br><span class="muted">اختار منتجاتك وابدأ أول طلب</span></div><button style="width:100%" onclick="closeSheet();showProducts(\'الكل\')">تصفح المنتجات</button>');return}
+let rows=ids.map(id=>{let p=catalog.find(x=>x.id==id);return `<div class="cartrow"><div>${p.icon} ${p.name}<br><b>${p.price} جنيه</b></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button>${cart[id]}<button onclick="changeQty(${id},1)">+</button></div></div>`}).join('');
+let total=ids.reduce((s,id)=>s+catalog.find(p=>p.id==id).price*cart[id],0);
+sheet('سلة المشتريات',rows+`<div class="total"><span>الإجمالي</span><span>${total} جنيه</span></div><p class="muted">رسوم التوصيل تُحدد بعد ربط التطبيق بالمتاجر والمندوبين.</p><button style="width:100%" onclick="checkout()">تأكيد الطلب</button>`)}
+function changeQty(id,d){cart[id]+=d;if(cart[id]<=0)delete cart[id];updateCart();openCart()}
+function checkout(){
+ let a=document.getElementById('addressText').textContent;
+ if(a.includes('حدّد عنوانك')){closeSheet();addressBox();msg('حدد عنوان التوصيل قبل تأكيد الطلب');return}
+ let ids=Object.keys(cart);if(!ids.length)return;
+ let total=ids.reduce((sum,id)=>sum+catalog.find(p=>p.id==id).price*cart[id],0);
+ let items=ids.map(id=>({name:catalog.find(p=>p.id==id).name,qty:cart[id]}));
+ let order={id:'WS-'+String(Date.now()).slice(-6),address:a,total,items,status:'جديد',createdAt:new Date().toLocaleString('ar-EG'),history:[{status:'جديد',at:new Date().toLocaleString('ar-EG')}]};
+ demoOrders.unshift(order);cart={};saveLocal();updateCart();
+ sheet('تم إنشاء طلب تجريبي','<div class="empty">✅<br>طلبك رقم <b>'+order.id+'</b> اتسجل في جلسة العرض.<br><span class="muted">يمكن للمتجر والمندوب والإدارة متابعة دورة الطلب من مركز التشغيل. لا يوجد إرسال فعلي حتى ربط الخادم.</span></div><button style="width:100%" onclick="closeSheet();openOps()">فتح مركز التشغيل</button>');
+}
+function customRequest(){sheet('اطلب أي حاجة',`<p class="muted">اكتب اللي محتاجه، حتى لو مش موجود في الأقسام.</p><input class="field" id="customName" placeholder="إيه اللي محتاجه؟"><textarea class="field" id="customDetails" rows="3" placeholder="تفاصيل إضافية أو عنوان المحل (اختياري)"></textarea><button style="width:100%" onclick="sendCustom()">إرسال الطلب التجريبي</button>`)}
+function sendCustom(){let v=document.getElementById('customName').value.trim();let d=document.getElementById('customDetails').value.trim();if(!v){msg('اكتب محتاج إيه الأول');return}let a=document.getElementById('addressText').textContent;if(a.includes('حدّد عنوانك')){closeSheet();addressBox();msg('حدد عنوانك أولًا');return}let o={id:'WS-'+String(Date.now()).slice(-6),address:a,total:0,items:[{name:'طلب خاص: '+v+(d?' — '+d:''),qty:1}],status:'جديد',createdAt:new Date().toLocaleString('ar-EG'),history:[{status:'جديد',at:new Date().toLocaleString('ar-EG')}]};demoOrders.unshift(o);saveLocal();closeSheet();msg('تم تسجيل طلبك التجريبي '+o.id)}
+function profileBox(){sheet('حسابي',`<p class="muted">ملف العميل في النسخة التجريبية.</p><input class="field" placeholder="الاسم"><input class="field" placeholder="رقم الموبايل" inputmode="tel"><button style="width:100%" onclick="msg('تسجيل الحساب يحتاج تفعيل خدمة OTP');closeSheet()">متابعة</button>`)}
+
+function openOps(){activeRole='merchant';renderOps()}
+function renderOps(){
+ let body='';
+ if(activeRole==='merchant'){
+  body='<p class="muted">طلبات المتجر الواردة. اقبل الطلب لبدء التجهيز.</p>'+orderCards(['جديد','قيد التجهيز'],[['قبول وتجهيز','preparing']]);
+ }else if(activeRole==='courier'){
+  body='<p class="muted">طلبات جاهزة للاستلام والتوصيل.</p>'+orderCards(['جاهز للاستلام','في الطريق'],[['استلام الطلب','onway'],['تأكيد التسليم','delivered']]);
+ }else{
+  let delivered=demoOrders.filter(o=>o.status==='تم التسليم').length;
+  body='<div class="metricgrid"><div class="metric"><b>'+demoOrders.length+'</b><small>إجمالي الطلبات التجريبية</small></div><div class="metric"><b>'+delivered+'</b><small>طلبات تم تسليمها</small></div><div class="metric"><b>'+demoOrders.filter(o=>o.status==='جديد').length+'</b><small>طلبات جديدة</small></div><div class="metric"><b>'+demoOrders.reduce((n,o)=>n+o.total,0)+' ج</b><small>قيمة الطلبات المسجلة</small></div></div><p class="muted">ملخص محلي للعرض فقط؛ لا توجد بيانات متجر أو مندوبين حقيقية متصلة.</p>'+orderCards(['جديد','قيد التجهيز','جاهز للاستلام','في الطريق','تم التسليم'],[]);
+ }
+ sheet('مركز تشغيل وصّل',`<div class="rolebar"><button class="${activeRole==='merchant'?'':'secondary'}" onclick="setRole('merchant')">🏪 المتجر</button><button class="${activeRole==='courier'?'':'secondary'}" onclick="setRole('courier')">🛵 المندوب</button><button class="${activeRole==='admin'?'':'secondary'}" onclick="setRole('admin')">📊 الإدارة</button></div>${body}<p class="muted">تنبيه: هذه لوحة محاكاة على جهازك. صلاحيات الدخول، المزامنة الفورية، الإشعارات، والمدفوعات تحتاج Backend آمن.</p>`);
+}
+function setRole(role){activeRole=role;renderOps()}
+function orderCards(statuses,actions){
+ let found=demoOrders.filter(o=>statuses.includes(o.status));
+ if(!found.length)return '<div class="empty">📭<br>لا توجد طلبات في هذا القسم حاليًا.<br><span class="muted">أنشئ طلبًا تجريبيًا من واجهة العميل لتجربة دورة التشغيل.</span></div>';
+ return found.map(o=>{
+  let btns='';
+  if(activeRole==='merchant'&&o.status==='جديد')btns='<button onclick="setOrderStatus(\''+o.id+'\',\'قيد التجهيز\')">قبول وتجهيز</button>';
+  if(activeRole==='merchant'&&o.status==='قيد التجهيز')btns='<button onclick="setOrderStatus(\''+o.id+'\',\'جاهز للاستلام\')">جاهز للاستلام</button>';
+  if(activeRole==='courier'&&o.status==='جاهز للاستلام')btns='<button onclick="setOrderStatus(\''+o.id+'\',\'في الطريق\')">استلام الطلب</button>';
+  if(activeRole==='courier'&&o.status==='في الطريق')btns='<button onclick="setOrderStatus(\''+o.id+'\',\'تم التسليم\')">تأكيد التسليم</button>';
+  return '<div class="ordercard"><div class="orderhead"><span>طلب '+o.id+'</span><span class="status">'+o.status+'</span></div><p>'+o.items.map(i=>i.name+' × '+i.qty).join('، ')+'<br>📍 '+o.address+'<br>الإجمالي: <b>'+o.total+' جنيه</b></p>'+(btns?'<div class="orderactions">'+btns+'</div>':'')+'</div>';
+ }).join('');
+}
+function setOrderStatus(id,status){let o=demoOrders.find(x=>x.id===id);if(!o)return;o.status=status;o.history=o.history||[];o.history.push({status,at:new Date().toLocaleString('ar-EG')});saveLocal();msg('تم تحديث حالة الطلب تجريبيًا');renderOps()}
+function openMyOrders(){let rows=demoOrders.length?demoOrders.map(o=>'<div class="ordercard"><div class="orderhead"><span>'+o.id+'</span><span class="status">'+o.status+'</span></div><p>'+o.items.map(i=>i.name+' × '+i.qty).join('، ')+'<br>📍 '+o.address+'<br>الإجمالي: '+o.total+' جنيه</p><div class="muted">'+(o.history||[]).map(h=>'• '+h.status+' — '+h.at).join('<br>')+'</div></div>').join(''):'<div class="empty">📦<br>لسه معندكش طلبات.<br><span class="muted">أول طلب ليك هيظهر هنا.</span></div>';sheet('طلباتي',rows)}
+function profileBox(){let name=loadLocal('wasel_customer_name',''),phone=loadLocal('wasel_customer_phone','');sheet('حسابي',`<p class="muted">احفظ بياناتك على هذا الجهاز لتسهيل تجربة النموذج.</p><label>الاسم</label><input class="field" id="profileName" value="${name}" placeholder="اسمك"><label>رقم الموبايل</label><input class="field" id="profilePhone" value="${phone}" placeholder="01xxxxxxxxx" inputmode="tel"><button style="width:100%" onclick="saveProfile()">حفظ البيانات</button><p class="muted">لا يتم إرسال البيانات إلى خادم أو استخدامها لتسجيل دخول حقيقي.</p>`)}
+function saveProfile(){let n=document.getElementById('profileName').value.trim(),p=document.getElementById('profilePhone').value.trim();if(!n||!p){msg('اكتب الاسم ورقم الموبايل');return}try{localStorage.setItem('wasel_customer_name',n);localStorage.setItem('wasel_customer_phone',p)}catch(e){}closeSheet();msg('تم حفظ بياناتك على هذا الجهاز')}
+function initWasel(){let a=loadLocal('wasel_address','');if(a)document.getElementById('addressText').textContent=a;updateCart()}
+initWasel();
+</script></body></html>
