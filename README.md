@@ -2,18 +2,23 @@
 
 Repository for the Wasel delivery-app prototype targeting Cairo, Egypt.
 
-## Included
-- `wasel-v4.html`: Arabic RTL responsive front-end prototype with customer ordering flow, cart, custom requests, and local demo merchant/courier/admin operations.
+## Files committed to this repository
+- `wasel-v4.html`: Arabic RTL responsive front-end prototype.
 - `wasel-initial-schema.sql`: starter Supabase schema and initial row-level security policies.
-- `wasel-app-v23.zip`: latest project package archived from the project workspace.
-- `wasel-backend-starter-v3.zip`: backend starter package.
 - `wasel-integration-kit-v2.zip`: integration notes and setup kit.
+- `wasel-backend-starter-v3.zip`: backend starter package.
+- `README.md` and `CHANGELOG-V23.md`: project notes.
+
+The full Expo/React Native V23 source archive (`wassel-app-v23.zip`) remains in the ChatGPT project file library and has not yet been committed to this repository.
 
 ## Run the front-end demo
 Open `wasel-v4.html` in a modern browser. The sample catalog and order workflow are local demo data stored in browser localStorage.
 
+## Backend starter
+The backend archive contains an Express/SQLite API starter, role/authentication modules, tests, and a payment sandbox. Install dependencies in its extracted `backend` folder before running the API test suite.
+
 ## Important status
-This repository currently contains prototype and starter assets, not a production-ready service. Real authentication/OTP, server-side order validation, merchant/courier accounts, live tracking, notifications, payment processing, deployment, monitoring, and security review remain required before public launch.
+This is prototype/starter source, not a production-ready service. OTP/SMS, real payment checkout and verified provider webhooks, push notifications, live map tracking, production hosting, monitoring, backups, security review, and Android/iOS builds and device testing remain before public launch.
 
 ## Supabase
 Review the SQL file and run it only in a new/empty Supabase project's SQL editor. The schema is a starting point, not a complete production authorization model.
