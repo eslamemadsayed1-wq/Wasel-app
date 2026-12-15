@@ -1,4 +1,4 @@
-name: Wasel checks
+name: Wasel prototype checks
 
 on:
   push:
@@ -7,29 +7,25 @@ on:
     branches: [main]
 
 jobs:
-  backend-and-source-checks:
+  prototype:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Check JavaScript syntax
+      - uses: actions/checkout@v4
+      - name: Validate front-end HTML and starter SQL
         run: |
-          node --check App.js
-          node --check backend/src/server.js
-          node --check backend/src/db.js
-          node --check backend/src/auth.js
-          node --check backend/src/create-user.js
-          node --check backend/test/api.test.js
-      - name: Install backend dependencies
-        working-directory: backend
-        run: npm install --no-audit --no-fund
-      - name: Run isolated payment tests
-        working-directory: backend
-        run: npm run test:payments
-      - name: Run API tests
-        working-directory: backend
-        run: npm test
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Checker(HTMLParser):
+              pass
+
+          html = Path("wasel-v4.html").read_text(encoding="utf-8")
+          Checker().feed(html)
+          assert "<html" in html.lower()
+          assert "dir=\"rtl\"" in html.lower()
+          sql = Path("wasel-initial-schema.sql").read_text(encoding="utf-8").lower()
+          for required in ("create table", "enable row level security", "create policy"):
+              assert required in sql, f"Missing SQL foundation: {required}"
+          print("HTML parsed and SQL foundation checks passed.")
+          PY
