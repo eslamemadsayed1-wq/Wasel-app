@@ -90,19 +90,45 @@ app.post("/api/orders", requireAuth, (req, res) => {
 });
 
 app.get("/api/orders", requireAuth, (req, res) => {
+  const userId = Number(req.user.sub);
   const orders = req.user.role === "admin"
-    ? db.prepare("SELECT * FROM orders ORDER BY id DESC LIMIT 100").all()
-    : req.user.role === "courier"
-      ? db.prepare("SELECT * FROM orders WHERE courier_id=? OR (courier_id IS NULL AND status='pending') ORDER BY id DESC LIMIT 100").all(Number(req.user.sub))
-      : db.prepare("SELECT * FROM orders WHERE customer_id=? ORDER BY id DESC LIMIT 100").all(Number(req.user.sub));
+    ? db.prepare("SELECT o.*,s.name AS store_name,u.name AS customer_name FROM orders o JOIN stores s ON s.id=o.store_id JOIN users u ON u.id=o.customer_id ORDER BY o.id DESC LIMIT 100").all()
+    : req.user.role === "merchant"
+      ? db.prepare("SELECT o.*,s.name AS store_name,u.name AS customer_name FROM orders o JOIN stores s ON s.id=o.store_id JOIN users u ON u.id=o.customer_id WHERE s.merchant_id=? ORDER BY o.id DESC LIMIT 100").all(userId)
+      : req.user.role === "courier"
+        ? db.prepare("SELECT o.*,s.name AS store_name FROM orders o JOIN stores s ON s.id=o.store_id WHERE o.courier_id=? OR (o.courier_id IS NULL AND o.status='pending') ORDER BY o.id DESC LIMIT 100").all(userId)
+        : db.prepare("SELECT * FROM orders WHERE customer_id=? ORDER BY id DESC LIMIT 100").all(userId);
   res.json({ orders });
+});
+
+app.get("/api/admin/summary", requireAuth, (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "هذه البيانات للإدارة فقط" });
+  const orders = db.prepare("SELECT COUNT(*) AS total, SUM(status='pending') AS pending, SUM(status='delivered') AS delivered, SUM(status='cancelled') AS cancelled, COALESCE(SUM(CASE WHEN status='delivered' THEN total ELSE 0 END),0) AS delivered_gmv FROM orders").get();
+  const users = db.prepare("SELECT role,COUNT(*) AS count FROM users GROUP BY role").all();
+  const stores = db.prepare("SELECT COUNT(*) AS count FROM stores WHERE active=1").get().count;
+  res.json({ orders, users, activeStores: stores });
+});
+
+app.patch("/api/orders/:id/assign-courier", requireAuth, (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "الإسناد متاح للإدارة فقط" });
+  const id = Number(req.params.id);
+  const courierId = Number(req.body?.courierId);
+  if (!Number.isSafeInteger(id) || !Number.isSafeInteger(courierId)) return res.status(400).json({ error: "بيانات الإسناد غير صحيحة" });
+  const courier = db.prepare("SELECT id FROM users WHERE id=? AND role='courier'").get(courierId);
+  if (!courier) return res.status(404).json({ error: "حساب المندوب غير موجود" });
+  const order = db.prepare("SELECT * FROM orders WHERE id=?").get(id);
+  if (!order) return res.status(404).json({ error: "الطلب غير موجود" });
+  if (!["accepted","preparing"].includes(order.status) || order.courier_id) return res.status(409).json({ error: "لا يمكن إسناد هذا الطلب في حالته الحالية" });
+  db.prepare("UPDATE orders SET courier_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").run(courierId,id);
+  res.json({ order: db.prepare("SELECT * FROM orders WHERE id=?").get(id) });
 });
 
 app.get("/api/orders/:id", requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const order = db.prepare("SELECT * FROM orders WHERE id=?").get(id);
   if (!order) return res.status(404).json({ error: "الطلب غير موجود" });
-  const allowed = req.user.role === "admin" || Number(req.user.sub) === order.customer_id || Number(req.user.sub) === order.courier_id;
+  const merchantOwns = req.user.role === "merchant" && !!db.prepare("SELECT 1 FROM stores WHERE id=? AND merchant_id=?").get(order.store_id, Number(req.user.sub));
+  const allowed = req.user.role === "admin" || merchantOwns || Number(req.user.sub) === order.customer_id || Number(req.user.sub) === order.courier_id;
   if (!allowed) return res.status(403).json({ error: "غير مصرح بعرض هذا الطلب" });
   const items = db.prepare("SELECT product_name,quantity,unit_price FROM order_items WHERE order_id=?").all(id);
   res.json({ order, items });
