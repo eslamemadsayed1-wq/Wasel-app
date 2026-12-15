@@ -23,10 +23,11 @@ jobs:
           class Checker(HTMLParser):
               pass
 
-          html = Path("wasel-v4.html").read_text(encoding="utf-8")
-          Checker().feed(html)
-          assert "<html" in html.lower()
-          assert "dir=\"rtl\"" in html.lower()
+          for html_path in ("wasel-v4.html", "ops-portal/index.html"):
+              html = Path(html_path).read_text(encoding="utf-8")
+              Checker().feed(html)
+              assert "<html" in html.lower(), f"Missing HTML root in {html_path}"
+              assert "dir=\"rtl\"" in html.lower(), f"Missing RTL direction in {html_path}"
           sql = Path("wasel-initial-schema.sql").read_text(encoding="utf-8").lower()
           for required in ("create table", "enable row level security", "create policy"):
               assert required in sql, f"Missing SQL foundation: {required}"
@@ -36,6 +37,7 @@ jobs:
         run: |
           node --check backend/src/auth.js
           node --check backend/src/create-user.js
+          node --check backend/src/assign-store.js
           node --check backend/src/db.js
           node --check backend/src/server.js
           node -e "JSON.parse(require('fs').readFileSync('mobile/package.json')); JSON.parse(require('fs').readFileSync('mobile/app.json')); JSON.parse(require('fs').readFileSync('mobile/eas.json')); console.log('Mobile config JSON valid')"
