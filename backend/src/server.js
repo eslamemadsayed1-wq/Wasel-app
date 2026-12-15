@@ -109,6 +109,12 @@ app.get("/api/admin/summary", requireAuth, (req, res) => {
   res.json({ orders, users, activeStores: stores });
 });
 
+app.get("/api/admin/couriers", requireAuth, (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "قائمة المندوبين للإدارة فقط" });
+  const couriers = db.prepare("SELECT id,name,phone FROM users WHERE role='courier' ORDER BY name").all();
+  res.json({ couriers });
+});
+
 app.patch("/api/orders/:id/assign-courier", requireAuth, (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "الإسناد متاح للإدارة فقط" });
   const id = Number(req.params.id);
