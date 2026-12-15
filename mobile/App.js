@@ -57,16 +57,26 @@ export default function App() {
   }
 
   function addToCart(product) {
+    if (cart.length && cart[0].storeId !== selected.id) {
+      Alert.alert("السلة من متجر تاني", "أكد طلبك أو فضّي السلة قبل ما تطلب من متجر مختلف.");
+      return;
+    }
     setCart(old => {
       const found = old.find(x => x.id === product.id);
       return found ? old.map(x => x.id === product.id ? { ...x, quantity: x.quantity + 1 } : x)
-        : [...old, { ...product, quantity: 1, storeId: selected.id }];
+        : [...old, { ...product, quantity: 1, storeId: selected.id, deliveryFee: Number(selected.delivery_fee || 0) }];
     });
     Alert.alert("اتضاف للسلة", product.name);
   }
 
+  function changeQuantity(productId, delta) {
+    setCart(old => old
+      .map(item => item.id === productId ? { ...item, quantity: item.quantity + delta } : item)
+      .filter(item => item.quantity > 0));
+  }
+
   const subtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
-  const delivery = selected ? Number(selected.delivery_fee || 0) : 0;
+  const delivery = cart.length ? Number(cart[0].deliveryFee || 0) : 0;
 
   async function authenticate() {
     setBusy(true);
@@ -146,8 +156,12 @@ export default function App() {
       <Text style={s.sectionTitle}>سلة مشترياتك</Text>
       {!cart.length ? <Text style={s.empty}>السلة لسه فاضية.. اختار حاجة تحبها 😊</Text> : cart.map(item => <View key={item.id} style={s.cartRow}>
         <View style={{flex:1}}><Text style={s.storeName}>{item.name}</Text><Text style={s.muted}>{money(item.price)} × {item.quantity}</Text></View>
+        <View style={s.quantityControl}>
+          <TouchableOpacity style={s.quantityButton} onPress={() => changeQuantity(item.id, 1)}><Text style={s.quantityText}>+</Text></TouchableOpacity>
+          <Text style={s.quantityValue}>{item.quantity}</Text>
+          <TouchableOpacity style={s.quantityButton} onPress={() => changeQuantity(item.id, -1)}><Text style={s.quantityText}>−</Text></TouchableOpacity>
+        </View>
         <Text style={s.price}>{money(item.price * item.quantity)}</Text>
-        <TouchableOpacity onPress={() => setCart(old => old.filter(x=>x.id!==item.id))}><Text style={s.remove}>حذف</Text></TouchableOpacity>
       </View>)}
       {cart.length > 0 && <>
         <Text style={s.fieldLabel}>عنوان التوصيل</Text><TextInput value={address} onChangeText={setAddress} placeholder="الشارع، المنطقة، رقم العقار" style={s.input} textAlign="right" />
@@ -186,5 +200,5 @@ const s=StyleSheet.create({
   content:{padding:18,paddingBottom:35},hero:{backgroundColor:"#F47A35",borderRadius:24,padding:22,marginBottom:25,overflow:"hidden"},heroSmall:{color:"#FFE3D0",fontSize:13,textAlign:"right"},heroTitle:{color:"#fff",fontSize:27,fontWeight:"900",textAlign:"right",marginTop:10,lineHeight:37},heroSub:{color:"#FFF1E8",fontSize:13,textAlign:"right",marginTop:9},
   sectionTitle:{fontSize:21,fontWeight:"900",color:"#2D2926",textAlign:"right",marginBottom:14},storeCard:{backgroundColor:"#fff",borderRadius:18,padding:14,marginBottom:12,flexDirection:"row",alignItems:"center",gap:12,elevation:2,shadowColor:"#000",shadowOpacity:.04,shadowRadius:8},storeIcon:{width:58,height:58,borderRadius:17,backgroundColor:"#FFF1E6",alignItems:"center",justifyContent:"center"},storeName:{fontSize:16,fontWeight:"800",color:"#302A26",textAlign:"right"},muted:{fontSize:12,color:"#8C8178",textAlign:"right",marginTop:4},meta:{fontSize:11,color:"#D87536",textAlign:"right",marginTop:8},chevron:{fontSize:28,color:"#C5B8AD"},
   productCard:{backgroundColor:"#fff",borderRadius:17,padding:13,marginBottom:10,flexDirection:"row",alignItems:"center",gap:12},productIcon:{width:52,height:52,borderRadius:15,backgroundColor:"#FFF3E9",alignItems:"center",justifyContent:"center"},price:{fontSize:15,fontWeight:"900",color:"#F07832",textAlign:"right",marginTop:5},addBtn:{width:36,height:36,borderRadius:12,backgroundColor:"#F47A35",alignItems:"center",justifyContent:"center"},addText:{fontSize:25,color:"#fff",fontWeight:"700",lineHeight:29},
-  back:{color:"#E87532",fontWeight:"700",textAlign:"right",marginBottom:20},empty:{textAlign:"center",color:"#8C8178",marginTop:50,fontSize:15},cartRow:{backgroundColor:"#fff",borderRadius:15,padding:14,marginBottom:9,flexDirection:"row",alignItems:"center",gap:12},remove:{color:"#D65B48",fontSize:12,fontWeight:"700"},fieldLabel:{textAlign:"right",fontWeight:"800",color:"#302A26",marginTop:15,marginBottom:7},input:{backgroundColor:"#fff",borderRadius:13,padding:14,marginTop:10,borderWidth:1,borderColor:"#F0E5DA",color:"#302A26"},totalRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:13},primary:{backgroundColor:"#F47A35",borderRadius:15,padding:16,alignItems:"center",marginTop:18},primaryText:{color:"#fff",fontWeight:"900",fontSize:15},switcher:{flexDirection:"row",backgroundColor:"#F2E9E0",padding:4,borderRadius:13,marginBottom:12},switchBtn:{flex:1,padding:12,alignItems:"center",borderRadius:10},switchActive:{backgroundColor:"#fff"},switchText:{color:"#84796F",fontWeight:"700"},switchTextActive:{color:"#E87532",fontWeight:"900"},accountName:{fontSize:19,fontWeight:"900",textAlign:"right",marginTop:12},orderCard:{backgroundColor:"#fff",padding:15,borderRadius:16,marginBottom:12},status:{color:"#D87536",fontWeight:"800",fontSize:12},nav:{flexDirection:"row",justifyContent:"space-around",paddingVertical:10,paddingBottom:14,backgroundColor:"#fff",borderTopWidth:1,borderTopColor:"#F0E8E0"},navItem:{alignItems:"center",minWidth:65},navIcon:{fontSize:21,color:"#9A8F85"},navLabel:{fontSize:11,color:"#9A8F85",marginTop:3},navOn:{color:"#F07832",fontWeight:"900"},errorBox:{backgroundColor:"#FFF0EC",borderRadius:14,padding:13,marginBottom:15},errorText:{color:"#A84335",textAlign:"right",fontSize:12},retry:{color:"#E87532",fontWeight:"800",textAlign:"right",marginTop:8},busy:{position:"absolute",top:0,bottom:0,left:0,right:0,backgroundColor:"#0002",alignItems:"center",justifyContent:"center"}
+  back:{color:"#E87532",fontWeight:"700",textAlign:"right",marginBottom:20},empty:{textAlign:"center",color:"#8C8178",marginTop:50,fontSize:15},cartRow:{backgroundColor:"#fff",borderRadius:15,padding:14,marginBottom:9,flexDirection:"row",alignItems:"center",gap:10},quantityControl:{flexDirection:"row",alignItems:"center",gap:8},quantityButton:{width:28,height:28,borderRadius:9,backgroundColor:"#FFF0E5",alignItems:"center",justifyContent:"center"},quantityText:{fontSize:18,fontWeight:"900",color:"#E87532"},quantityValue:{fontWeight:"800",color:"#302A26",minWidth:12,textAlign:"center"},fieldLabel:{textAlign:"right",fontWeight:"800",color:"#302A26",marginTop:15,marginBottom:7},input:{backgroundColor:"#fff",borderRadius:13,padding:14,marginTop:10,borderWidth:1,borderColor:"#F0E5DA",color:"#302A26"},totalRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:13},primary:{backgroundColor:"#F47A35",borderRadius:15,padding:16,alignItems:"center",marginTop:18},primaryText:{color:"#fff",fontWeight:"900",fontSize:15},switcher:{flexDirection:"row",backgroundColor:"#F2E9E0",padding:4,borderRadius:13,marginBottom:12},switchBtn:{flex:1,padding:12,alignItems:"center",borderRadius:10},switchActive:{backgroundColor:"#fff"},switchText:{color:"#84796F",fontWeight:"700"},switchTextActive:{color:"#E87532",fontWeight:"900"},accountName:{fontSize:19,fontWeight:"900",textAlign:"right",marginTop:12},orderCard:{backgroundColor:"#fff",padding:15,borderRadius:16,marginBottom:12},status:{color:"#D87536",fontWeight:"800",fontSize:12},nav:{flexDirection:"row",justifyContent:"space-around",paddingVertical:10,paddingBottom:14,backgroundColor:"#fff",borderTopWidth:1,borderTopColor:"#F0E8E0"},navItem:{alignItems:"center",minWidth:65},navIcon:{fontSize:21,color:"#9A8F85"},navLabel:{fontSize:11,color:"#9A8F85",marginTop:3},navOn:{color:"#F07832",fontWeight:"900"},errorBox:{backgroundColor:"#FFF0EC",borderRadius:14,padding:13,marginBottom:15},errorText:{color:"#A84335",textAlign:"right",fontSize:12},retry:{color:"#E87532",fontWeight:"800",textAlign:"right",marginTop:8},busy:{position:"absolute",top:0,bottom:0,left:0,right:0,backgroundColor:"#0002",alignItems:"center",justifyContent:"center"}
 });
