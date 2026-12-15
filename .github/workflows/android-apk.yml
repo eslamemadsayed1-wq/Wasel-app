@@ -1,0 +1,44 @@
+name: Build Wasel Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      expo_account:
+        description: Expo account username or organization slug (not email)
+        required: true
+        type: string
+      api_url:
+        description: Public HTTPS URL of the deployed Wasel API
+        required: true
+        type: string
+
+jobs:
+  android-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+      - name: Validate Expo account and link project
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_ACCOUNT: ${{ inputs.expo_account }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "Missing EXPO_TOKEN repository secret"; exit 1; }
+          npx eas-cli whoami
+          npx eas-cli init --force --non-interactive --account "$EXPO_ACCOUNT"
+      - name: Build installable Android APK
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+        run: |
+          case "$EXPO_PUBLIC_API_URL" in https://*) ;; *) echo "API URL must use HTTPS"; exit 1;; esac
+          npx eas-cli build --platform android --profile preview --non-interactive --no-wait
