@@ -25,3 +25,15 @@ This is prototype/starter source, not a production-ready service. OTP/SMS, real 
 
 ## Supabase
 Review the SQL file and run it only in a new/empty Supabase project's SQL editor. The schema is a starting point, not a complete production authorization model.
+
+
+## Mobile app (Expo / React Native)
+- `mobile/`: Android/iOS app source, Expo config, and EAS build profiles.
+- The app falls back to a local demo catalog when the API is not configured; demo orders are not sent to a courier.
+- Android preview builds are configured as installable APKs using the `preview` EAS profile.
+
+### Required GitHub Actions secrets
+- `EXPO_TOKEN`: an access token created in the user's Expo account.
+- `EAS_PROJECT_ID`: the UUID of the Expo project created for this app.
+
+Run **Actions → Wasel Android APK → Run workflow** after adding both secrets. No API URL is required for the UI demo build. Production ordering still requires deploying and connecting the backend.
