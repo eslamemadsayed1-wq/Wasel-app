@@ -42,7 +42,9 @@ export default function App() {
       setStores(data.stores || []);
       setError("");
     } catch (e) {
-      setError(e.message + " — تأكد من تشغيل الخادم وضبط عنوان API.");
+      setDemoMode(true);
+      setStores(DEMO_STORES);
+      setError("وضع العرض التجريبي: المتاجر والأسعار توضيحية لحين ربط الخادم.");
     }
   }
   useEffect(() => { loadStores(); }, []);
