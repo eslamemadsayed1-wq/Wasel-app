@@ -8,7 +8,7 @@ const API = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000").replace
 const money = n => `${Number(n || 0).toFixed(0)} ج.م`;
 
 export default function App() {
-  const [stores, setStores] = useState([]);
+  const [stores, setStores] = useState([]);\n  const [demoMode, setDemoMode] = useState(false);
   const [selected, setSelected] = useState(null);
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
@@ -46,6 +46,12 @@ export default function App() {
   useEffect(() => { loadStores(); }, []);
 
   async function openStore(store) {
+    if (demoMode) {
+      setSelected(store);
+      setProducts(store.products || []);
+      setTab("store");
+      return;
+    }
     setBusy(true);
     try {
       const data = await request(`/api/stores/${store.id}/products`);
@@ -79,6 +85,10 @@ export default function App() {
   const delivery = cart.length ? Number(cart[0].deliveryFee || 0) : 0;
 
   async function authenticate() {
+    if (demoMode) {
+      Alert.alert("حسابات التجربة", "تسجيل الدخول يحتاج تشغيل وربط الخادم. تقدر تتصفح المتاجر وتجرب السلة حالياً.");
+      return;
+    }
     setBusy(true);
     try {
       const path = authMode === "login" ? "/api/auth/login" : "/api/auth/register";
@@ -91,6 +101,17 @@ export default function App() {
   }
 
   async function placeOrder() {
+    if (demoMode) {
+      if (!cart.length || !address.trim()) {
+        Alert.alert("بيانات ناقصة", "أضف منتجات واكتب عنوان التوصيل.");
+        return;
+      }
+      setOrders(old => [{ id: Date.now(), address, total: subtotal + delivery, status: "طلب تجريبي — لم يُرسل للمندوب" }, ...old]);
+      setCart([]);
+      setTab("orders");
+      Alert.alert("تم إنشاء طلب تجريبي", "الطلب محفوظ داخل هذه الجلسة فقط، ولم يتم إرساله لمتجر أو مندوب.");
+      return;
+    }
     if (!user) { setTab("account"); Alert.alert("سجل دخولك أولاً", "علشان نقدر نتابع طلبك."); return; }
     if (!cart.length || !address.trim()) { Alert.alert("بيانات ناقصة", "أضف منتجات واكتب عنوان التوصيل."); return; }
     if (cart.some(x => x.storeId !== cart[0].storeId)) { Alert.alert("تنبيه", "كل طلب لازم يكون من متجر واحد."); return; }
@@ -107,6 +128,7 @@ export default function App() {
   }
 
   async function loadOrders() {
+    if (demoMode) return;
     try { const data = await request("/api/orders"); setOrders(data.orders || []); }
     catch (e) { Alert.alert("الطلبات", e.message); }
   }
