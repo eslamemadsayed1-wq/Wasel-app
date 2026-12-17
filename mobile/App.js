@@ -3,12 +3,14 @@ import {
   ActivityIndicator, Alert, FlatList, SafeAreaView, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, TouchableOpacity, View
 } from "react-native";
+import { DEMO_STORES } from "./demo-data";
 
 const API = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
 const money = n => `${Number(n || 0).toFixed(0)} ج.م`;
 
 export default function App() {
-  const [stores, setStores] = useState([]);\n  const [demoMode, setDemoMode] = useState(false);
+  const [stores, setStores] = useState([]);
+  const [demoMode, setDemoMode] = useState(false);
   const [selected, setSelected] = useState(null);
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
